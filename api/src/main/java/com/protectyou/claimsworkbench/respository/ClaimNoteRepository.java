@@ -10,5 +10,5 @@ import org.springframework.stereotype.Repository;
 public interface ClaimNoteRepository extends JpaRepository<ClaimNote, Long> {
 
     @EntityGraph(attributePaths = "createdBy")
-    List<ClaimNote> findByClaimIdOrderByCreatedOnDesc(Long claimId);
+    List<ClaimNote> findByClaimIdOrderByCreatedOnDescIdDesc(Long claimId);
 }

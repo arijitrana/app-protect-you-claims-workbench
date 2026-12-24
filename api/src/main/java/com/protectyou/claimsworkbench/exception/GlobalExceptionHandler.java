@@ -5,6 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.support.DefaultMessageSourceResolvable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.validation.BindException;
@@ -12,6 +13,8 @@ import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -63,7 +66,78 @@ public class GlobalExceptionHandler {
                                 .toList())
                         .timestamp(LocalDateTime.now(ZoneId.systemDefault()))
                         .build();
-        return ResponseEntity.status(INTERNAL_SERVER_ERROR).body(responseDto);
+        return ResponseEntity.badRequest().body(responseDto);
+    }
+
+    /**
+     * Handles a change based on data that is no longer current
+     */
+    @ExceptionHandler(ConflictException.class)
+    public ResponseEntity<ExceptionResponseDto<String>> handleConflictException(ConflictException ex) {
+        ExceptionResponseDto<String> responseDto =
+                ExceptionResponseDto.<String>builder()
+                        .error("Conflict")
+                        .message(ex.getMessage())
+                        .timestamp(LocalDateTime.now(ZoneId.systemDefault()))
+                        .build();
+        return ResponseEntity.status(CONFLICT).body(responseDto);
+    }
+
+    /**
+     * Handles two users saving the same record at the same moment
+     */
+    @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+    public ResponseEntity<ExceptionResponseDto<String>> handleOptimisticLockingFailure(ObjectOptimisticLockingFailureException ex) {
+        ExceptionResponseDto<String> responseDto =
+                ExceptionResponseDto.<String>builder()
+                        .error("Conflict")
+                        .message("This record was changed by someone else. Reload it and try again.")
+                        .timestamp(LocalDateTime.now(ZoneId.systemDefault()))
+                        .build();
+        return ResponseEntity.status(CONFLICT).body(responseDto);
+    }
+
+    /**
+     * Handles uploads above spring.servlet.multipart.max-file-size
+     */
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ExceptionResponseDto<String>> handleMaxUploadSizeExceededException(MaxUploadSizeExceededException ex) {
+        ExceptionResponseDto<String> responseDto =
+                ExceptionResponseDto.<String>builder()
+                        .error("File Too Large")
+                        .message("The file is larger than 10 MB")
+                        .timestamp(LocalDateTime.now(ZoneId.systemDefault()))
+                        .build();
+        return ResponseEntity.status(CONTENT_TOO_LARGE).body(responseDto);
+    }
+
+    /**
+     * Handles an upload without a file
+     */
+    @ExceptionHandler(MissingServletRequestPartException.class)
+    public ResponseEntity<ExceptionResponseDto<String>> handleMissingServletRequestPartException(MissingServletRequestPartException ex) {
+        ExceptionResponseDto<String> responseDto =
+                ExceptionResponseDto.<String>builder()
+                        .error("Invalid Arguments")
+                        .message("'%s' is required".formatted(ex.getRequestPartName()))
+                        .timestamp(LocalDateTime.now(ZoneId.systemDefault()))
+                        .build();
+        return ResponseEntity.badRequest().body(responseDto);
+    }
+
+    /**
+     * Handles features that are not built yet
+     */
+    @ExceptionHandler(UnsupportedOperationException.class)
+    public ResponseEntity<ExceptionResponseDto<String>> handleUnsupportedOperationException(
+            UnsupportedOperationException ex) {
+        ExceptionResponseDto<String> responseDto =
+                ExceptionResponseDto.<String>builder()
+                        .error("Not Implemented")
+                        .message(ex.getMessage())
+                        .timestamp(LocalDateTime.now(ZoneId.systemDefault()))
+                        .build();
+        return ResponseEntity.status(NOT_IMPLEMENTED).body(responseDto);
     }
 
     @ExceptionHandler(CustomException.class)

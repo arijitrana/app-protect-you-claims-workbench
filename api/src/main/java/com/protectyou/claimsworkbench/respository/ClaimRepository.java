@@ -2,6 +2,7 @@ package com.protectyou.claimsworkbench.respository;
 
 import com.protectyou.claimsworkbench.entity.Claim;
 import com.protectyou.claimsworkbench.enums.ClaimStatus;
+import com.protectyou.claimsworkbench.exception.NotFoundException;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
@@ -45,4 +46,8 @@ public interface ClaimRepository extends JpaRepository<Claim, Long>, JpaSpecific
                                                     @Param("allAdjusters") boolean allAdjusters,
                                                     @Param("adjusterEmail") String adjusterEmail,
                                                     @Param("today") LocalDate today);
+
+    default Claim getRequired(Long id) {
+        return findById(id).orElseThrow(() -> new NotFoundException("Claim %d not found".formatted(id)));
+    }
 }
