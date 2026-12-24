@@ -56,4 +56,8 @@ public class User {
     @LastModifiedDate
     @Column(name = "updated_on", nullable = false)
     private LocalDateTime updatedOn;
+
+    public String getFullName() {
+        return firstName + " " + lastName;
+    }
 }

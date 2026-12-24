@@ -11,6 +11,7 @@ import lombok.NoArgsConstructor;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 @Builder
@@ -21,6 +22,8 @@ public class ClaimDetailDto {
     private String claimNumber;
     private ClaimStatus status;
     private ClaimPriority priority;
+    /** Where the claim can go next. Empty when it is closed. */
+    private List<ClaimStatus> nextStatuses;
     private LocalDate incidentDate;
     private LocalDate reportedDate;
     private LocalDate dueDate;

@@ -7,14 +7,19 @@ import com.protectyou.claimsworkbench.dto.ClaimEventDto;
 import com.protectyou.claimsworkbench.dto.ClaimFilterDto;
 import com.protectyou.claimsworkbench.dto.ClaimListItemDto;
 import com.protectyou.claimsworkbench.dto.PageDto;
+import com.protectyou.claimsworkbench.dto.ReserveChangeDto;
+import com.protectyou.claimsworkbench.dto.StatusChangeDto;
 import com.protectyou.claimsworkbench.dto.WorkloadSummaryDto;
 import com.protectyou.claimsworkbench.dto.WorkloadSummaryDto.OutstandingDto;
 import com.protectyou.claimsworkbench.entity.Claim;
+import com.protectyou.claimsworkbench.entity.ClaimEvent;
 import com.protectyou.claimsworkbench.entity.Claimant;
 import com.protectyou.claimsworkbench.entity.Policy;
 import com.protectyou.claimsworkbench.entity.PolicyHolder;
 import com.protectyou.claimsworkbench.entity.User;
+import com.protectyou.claimsworkbench.enums.ClaimEventType;
 import com.protectyou.claimsworkbench.enums.ClaimStatus;
+import com.protectyou.claimsworkbench.exception.ConflictException;
 import com.protectyou.claimsworkbench.exception.CustomException;
 import com.protectyou.claimsworkbench.exception.NotFoundException;
 import com.protectyou.claimsworkbench.respository.ClaimEventRepository;
@@ -28,7 +33,11 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
@@ -70,16 +79,54 @@ public class ClaimService {
     public ClaimDetailDto getClaim(long id) {
         return claimRepository.findWithDetailsById(id)
                 .map(this::toDetail)
-                .orElseThrow(() -> claimNotFound(id));
+                .orElseThrow(() -> new NotFoundException("Claim %d not found".formatted(id)));
+    }
+
+    /**
+     * Saves the new status and its history entry together, or neither.
+     */
+    @Transactional
+    public ClaimDetailDto changeStatus(long id, StatusChangeDto change) {
+        Claim claim = getCurrent(id, change.getVersion());
+        ClaimStatus oldStatus = claim.getStatus();
+        ClaimStatus newStatus = change.getStatus();
+        if (!oldStatus.nextStatuses().contains(newStatus)) {
+            throw new CustomException("A claim cannot move from %s to %s".formatted(oldStatus, newStatus));
+        }
+        if (newStatus == ClaimStatus.REJECTED && !StringUtils.hasText(change.getReason())) {
+            throw new CustomException("A reason is required to reject a claim");
+        }
+        claim.setStatus(newStatus);
+        return saveWithEvent(claim, ClaimEventType.STATUS_CHANGED, oldStatus.name(), newStatus.name(), change.getReason());
+    }
+
+    /**
+     * Saves the new reserve and its history entry together, or neither.
+     */
+    @Transactional
+    public ClaimDetailDto changeReserve(long id, ReserveChangeDto change) {
+        Claim claim = getCurrent(id, change.getVersion());
+        BigDecimal oldReserve = claim.getReserveAmount();
+        BigDecimal newReserve = change.getReserveAmount().setScale(2, RoundingMode.UNNECESSARY);
+        if (!claim.getStatus().isOpen()) {
+            throw new CustomException("The reserve can only be changed on an open claim");
+        }
+        if (newReserve.compareTo(claim.getPaidAmount()) < 0) {
+            throw new CustomException("The reserve cannot be less than the amount already paid");
+        }
+        if (newReserve.compareTo(oldReserve) == 0) {
+            throw new CustomException("The reserve is already this amount");
+        }
+        claim.setReserveAmount(newReserve);
+        return saveWithEvent(claim, ClaimEventType.RESERVE_CHANGED, oldReserve.toPlainString(),
+                newReserve.toPlainString(), change.getReason());
     }
 
     /**
      * What happened to a claim, newest first
      */
     public List<ClaimEventDto> getClaimEvents(long id) {
-        if (!claimRepository.existsById(id)) {
-            throw claimNotFound(id);
-        }
+        claimRepository.getRequired(id);
         return claimEventRepository.findByClaimIdOrderByCreatedOnDescIdDesc(id).stream()
                 .map(event -> ClaimEventDto.builder()
                         .id(event.getId())
@@ -124,6 +171,31 @@ public class ClaimService {
         return PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), pageable.getSort().and(Sort.by("id")));
     }
 
+    /**
+     * Loads a claim to change it, unless someone else changed it after the user opened it.
+     * Two changes at the same moment are caught by {@code @Version} when saving.
+     */
+    private Claim getCurrent(long id, long version) {
+        Claim claim = claimRepository.findWithDetailsById(id)
+                .orElseThrow(() -> new NotFoundException("Claim %d not found".formatted(id)));
+        if (claim.getVersion() != version) {
+            throw new ConflictException("This claim was changed by someone else. Reload it and try again.");
+        }
+        return claim;
+    }
+
+    private ClaimDetailDto saveWithEvent(Claim claim, ClaimEventType type, String oldValue, String newValue,
+                                         String reason) {
+        claimEventRepository.save(ClaimEvent.builder()
+                .claim(claim)
+                .eventType(type)
+                .oldValue(oldValue)
+                .newValue(newValue)
+                .reason(StringUtils.hasText(reason) ? reason.strip() : null)
+                .build());
+        return toDetail(claimRepository.saveAndFlush(claim));
+    }
+
     private ClaimListItemDto toListItem(Claim claim, LocalDate today) {
         return ClaimListItemDto.builder()
                 .id(claim.getId())
@@ -150,6 +222,7 @@ public class ClaimService {
                 .claimNumber(claim.getClaimNumber())
                 .status(claim.getStatus())
                 .priority(claim.getPriority())
+                .nextStatuses(claim.getStatus().nextStatuses())
                 .incidentDate(claim.getIncidentDate())
                 .reportedDate(claim.getReportedDate())
                 .dueDate(claim.getDueDate())
@@ -189,10 +262,6 @@ public class ClaimService {
     }
 
     private String fullName(User user) {
-        return user == null ? null : user.getFirstName() + " " + user.getLastName();
-    }
-
-    private NotFoundException claimNotFound(long id) {
-        return new NotFoundException("Claim %d not found".formatted(id));
+        return user == null ? null : user.getFullName();
     }
 }
