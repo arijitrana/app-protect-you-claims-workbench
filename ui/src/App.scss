@@ -1,0 +1,52 @@
+/**
+ * Footer
+ */
+.footer {
+  z-index: 1200; // Lower than MUI's Popovers (1300)
+  position: sticky;
+  background: var(--bg-color-footer);
+  color: var(--white);
+  padding: 10px 10px 15px 10px;
+  font-size: 13px;
+  font-weight: var(--font-weight-medium);
+
+  .copyright {
+    text-align: left;
+  }
+
+  .version {
+    text-align: right;
+  }
+}
+
+
+/*-------- Extra Large Screen -------*/
+/*-----------------------------------*/
+@media screen and (min-width: 1536px) {}
+
+/*----------- Large Screen ----------*/
+/*-----------------------------------*/
+@media screen and (max-width: 1535px) {}
+
+/*---------- Medium Screen ----------*/
+/*-----------------------------------*/
+@media screen and (max-width: 1199px) {}
+
+/*----------- Small Screen ----------*/
+/*-----------------------------------*/
+@media screen and (max-width: 899px) {}
+
+/*-------- Extra Small Screen -------*/
+/*-----------------------------------*/
+@media screen and (max-width: 599px) {
+  .footer {
+    .copyright {
+      padding-bottom: 5px;
+      text-align: center;
+    }
+
+    .version {
+      text-align: center;
+    }
+  }
+}
