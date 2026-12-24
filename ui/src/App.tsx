@@ -39,6 +39,19 @@ function App() {
     fetchAuth().then(setAuth)
   }, [])
 
+  /**
+   * If the session expires while working, any API call returns 401: go back to login
+   */
+  useEffect(() => {
+    const id = axios.interceptors.response.use(undefined, error => {
+      if (axios.isAxiosError(error) && error.response?.status === 401) {
+        setAuth({ status: 'loggedOut', user: null })
+      }
+      return Promise.reject(error)
+    })
+    return () => axios.interceptors.response.eject(id)
+  }, [])
+
   const handleLogin = async () => setAuth(await fetchAuth())
 
   const handleRetry = async () => {
