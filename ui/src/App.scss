@@ -1,9 +1,83 @@
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+/**
+ * Login
+ */
+.login-page {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background: #f4f6f9;
+
+  .login-card {
+    width: 100%;
+    max-width: 400px;
+    padding: 16px;
+  }
+
+  .login-subtitle {
+    margin: 4px 0 16px;
+  }
+
+  .Mui-focused:not(.Mui-error) {
+    &.MuiInputLabel-root {
+      color: var(--primary);
+    }
+
+    .MuiOutlinedInput-notchedOutline {
+      border-color: var(--primary);
+    }
+  }
+
+  .MuiButton-root {
+    margin-top: 16px;
+
+    &:not(.Mui-disabled) {
+      background: var(--primary);
+
+      &:hover {
+        background: var(--primary-dark);
+      }
+    }
+  }
+}
+
+/**
+ * Header
+ */
+.header {
+  z-index: 1200; // Lower than MUI's Popovers (1300)
+  position: sticky;
+  top: 0;
+  align-items: center;
+  background: var(--bg-color-header);
+  color: var(--white);
+  padding: 10px;
+
+  .branding {
+    font-size: 18px;
+    font-weight: 600;
+    text-align: left;
+  }
+
+  .logout {
+    text-align: right;
+  }
+}
+
 /**
  * Footer
  */
 .footer {
   z-index: 1200; // Lower than MUI's Popovers (1300)
   position: sticky;
+  margin-top: auto; // Stay at the bottom on short pages
   background: var(--bg-color-footer);
   color: var(--white);
   padding: 10px 10px 15px 10px;
