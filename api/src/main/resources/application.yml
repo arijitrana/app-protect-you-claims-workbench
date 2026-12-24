@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: claims-workbench-api
+  datasource:
+    url: jdbc:postgresql://localhost:5433/claims_workbench
+    username: postgres
+    password: Pass@1234
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+
+logging:
+  level:
+    org:
+      hibernate:
+        orm:
+          jdbc:
+            bind: OFF
+            extract: OFF
