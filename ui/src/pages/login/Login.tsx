@@ -9,7 +9,7 @@ interface LoginForm {
 }
 
 interface LoginProps {
-  onLogin: () => void
+  onLogin: () => Promise<void>
 }
 
 const getErrorMessage = (error: unknown): string => {
@@ -30,7 +30,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
     try {
       // Spring Security form login reads form fields, not JSON.
       await axios.post('/api/login', new URLSearchParams({ email: email.trim(), password }))
-      onLogin()
+      await onLogin()
     } catch (error) {
       setLoginError(getErrorMessage(error))
     }

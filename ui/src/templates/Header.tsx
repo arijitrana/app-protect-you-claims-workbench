@@ -4,10 +4,11 @@ import { toast } from 'react-toastify'
 import { Button, Grid } from '@mui/material'
 
 interface HeaderProps {
+  userName: string
   onLogout: () => void
 }
 
-const Header: React.FC<HeaderProps> = ({ onLogout }) => {
+const Header: React.FC<HeaderProps> = ({ userName, onLogout }) => {
   const [loggingOut, setLoggingOut] = useState(false)
 
   const handleLogout = async () => {
@@ -27,6 +28,7 @@ const Header: React.FC<HeaderProps> = ({ onLogout }) => {
         <span>ProtectYou Insurance</span>
       </Grid>
       <Grid size={{ sm: 6, xs: 4 }} className="logout">
+        <span className="user-name">{userName}</span>
         <Button color="inherit" size="small" onClick={handleLogout} disabled={loggingOut}>
           Logout
         </Button>

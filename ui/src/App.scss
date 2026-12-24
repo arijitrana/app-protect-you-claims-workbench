@@ -5,6 +5,17 @@
 }
 
 /**
+ * Loading and error state while checking the session
+ */
+.app-status {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+/**
  * Login
  */
 .login-page {
@@ -68,6 +79,10 @@
 
   .logout {
     text-align: right;
+  }
+
+  .user-name {
+    margin-right: 8px;
   }
 }
 

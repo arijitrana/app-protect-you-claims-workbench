@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router'
+import axios from 'axios'
+import { Navigate, Route, Routes } from 'react-router'
 import { Bounce, ToastContainer } from 'react-toastify'
+import { Alert, Button, CircularProgress } from '@mui/material'
 import './App.scss'
 import Dashboard from './pages/dashboard/Dashboard'
 import Login from './pages/login/Login'
@@ -8,53 +10,47 @@ import Footer from './templates/Footer'
 import Header from './templates/Header'
 import type { User } from './types/Types'
 
-const EMPTY_USER: User = {
-  id: 0,
-  email: '',
-  firstName: '',
-  lastName: '',
-  role: ''
+type AuthStatus = 'loading' | 'loggedIn' | 'loggedOut' | 'error'
+
+interface AuthState {
+  status: AuthStatus
+  user: User | null
+}
+
+/**
+ * Ask the backend who is logged in.
+ * 401 means nobody is. Any other failure is reported as an error,
+ * so a backend problem does not look like a logout.
+ */
+const fetchAuth = async (): Promise<AuthState> => {
+  try {
+    const { data } = await axios.get<User>('/api/v1/user-details')
+    return { status: 'loggedIn', user: data }
+  } catch (error) {
+    const unauthorized = axios.isAxiosError(error) && error.response?.status === 401
+    return { status: unauthorized ? 'loggedOut' : 'error', user: null }
+  }
 }
 
 function App() {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const [loggedIn, setLoggedIn] = useState(false)
-  const [userDetails, setUserDetails] = useState<User>(EMPTY_USER)
+  const [{ status, user }, setAuth] = useState<AuthState>({ status: 'loading', user: null })
 
-  /**
-   * Check Authentication Status on Component Mount
-   * If authenticated, fetch user details and show header and footer
-   */
   useEffect(() => {
-    if (loggedIn && (!userDetails.email || userDetails.email === '')) {
-      // getUserDetails()
-    }
-  }, [loggedIn])
-
-
-  /**
-   * Fetch User Details on Component Mount
-   */
-  useEffect(() => {
-    // getUserDetails()
+    fetchAuth().then(setAuth)
   }, [])
 
+  const handleLogin = async () => setAuth(await fetchAuth())
 
-  /**
-   * Leave the login route once the user is logged in
-   */
-  useEffect(() => {
-    if (loggedIn && location.pathname === "/login") {
-      navigate("/", { replace: true });
-    }
-  }, [loggedIn, location.pathname, navigate]);
-
+  const handleRetry = async () => {
+    setAuth({ status: 'loading', user: null })
+    setAuth(await fetchAuth())
+  }
 
   const handleLogout = () => {
-    setUserDetails(EMPTY_USER)
-    setLoggedIn(false)
+    setAuth({ status: 'loggedOut', user: null })
   }
+
+  const loggedIn = status === 'loggedIn'
 
   return (
     <>
@@ -73,11 +69,32 @@ function App() {
         theme="colored"
       />
 
-      {/* Header */}
-      {loggedIn &&
-        <Header onLogout={handleLogout} />
+      {status === 'loading' &&
+        <div className="app-status">
+          <CircularProgress aria-label="Loading" />
+        </div>
       }
-      {loggedIn ? <Dashboard /> : <Login onLogin={() => setLoggedIn(true)} />}
+
+      {status === 'error' &&
+        <div className="app-status">
+          <Alert severity="error" action={<Button color="inherit" size="small" onClick={handleRetry}>Retry</Button>}>
+            Unable to reach the server. Please try again.
+          </Alert>
+        </div>
+      }
+
+      {/* Header */}
+      {user &&
+        <Header userName={`${user.firstName} ${user.lastName}`} onLogout={handleLogout} />
+      }
+
+      {(loggedIn || status === 'loggedOut') &&
+        <Routes>
+          <Route path="/login" element={loggedIn ? <Navigate to="/" replace /> : <Login onLogin={handleLogin} />} />
+          <Route path="/" element={loggedIn ? <Dashboard /> : <Navigate to="/login" replace />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      }
 
       {/* Footer */}
       {loggedIn &&
