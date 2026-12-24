@@ -6,9 +6,12 @@ import { PriorityChip, StatusChip } from '../../components/ClaimChips'
 import type { ClaimDetail } from '../../types/Types'
 import { formatDate } from '../../utils/formatDate'
 import { useGet } from '../../utils/useGet'
+import ClaimDocuments from './ClaimDocuments'
 import ClaimOverview from './ClaimOverview'
 import ClaimTimeline from './ClaimTimeline'
 import StatusDialog from './StatusDialog'
+
+const TABS = ['overview', 'timeline', 'documents']
 
 /** An unknown claim, or an id in the address that is not a number. */
 const isNotFound = (error: unknown) =>
@@ -20,7 +23,8 @@ const ClaimPage: React.FC = () => {
   const [params, setParams] = useSearchParams()
   const { data: claim, error, loading, retry, setData } = useGet<ClaimDetail>(`/api/v1/claims/${encodeURIComponent(claimId)}`)
   const [changingStatus, setChangingStatus] = useState(false)
-  const tab = params.get('tab') === 'timeline' ? 'timeline' : 'overview'
+  const requestedTab = params.get('tab') ?? ''
+  const tab = TABS.includes(requestedTab) ? requestedTab : TABS[0]
 
   // Keep the state too: it holds the filters to return to
   const handleTab = (value: string) => {
@@ -66,9 +70,12 @@ const ClaimPage: React.FC = () => {
           <Tabs value={tab} onChange={(_, value) => handleTab(value)} aria-label="Claim sections">
             <Tab label="Overview" value="overview" id="tab-overview" aria-controls="panel-overview" />
             <Tab label="Timeline" value="timeline" id="tab-timeline" aria-controls="panel-timeline" />
+            <Tab label="Documents" value="documents" id="tab-documents" aria-controls="panel-documents" />
           </Tabs>
           <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="claim-panel">
-            {tab === 'overview' ? <ClaimOverview claim={claim} /> : <ClaimTimeline key={claim.version} claim={claim} />}
+            {tab === 'overview' && <ClaimOverview claim={claim} />}
+            {tab === 'timeline' && <ClaimTimeline key={claim.version} claim={claim} />}
+            {tab === 'documents' && <ClaimDocuments claim={claim} />}
           </div>
           {changingStatus &&
             <StatusDialog

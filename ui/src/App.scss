@@ -228,6 +228,28 @@
     }
   }
 
+  .document-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin-bottom: 16px;
+    color: rgba(0, 0, 0, 0.6);
+    font-size: 13px;
+  }
+
+  .document-error {
+    margin-bottom: 16px;
+  }
+
+  .document-name {
+    overflow-wrap: anywhere;
+
+    button {
+      text-align: left;
+    }
+  }
+
   .event-title {
     font-weight: 600;
   }

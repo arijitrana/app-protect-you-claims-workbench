@@ -96,3 +96,12 @@ export type ClaimEvent = {
   createdByName: string;
   createdOn: string;
 }
+
+export type ClaimDocument = {
+  id: number;
+  fileName: string;
+  contentType: string;
+  fileSize: number;
+  createdByName: string;
+  createdOn: string;
+}
