@@ -105,3 +105,23 @@ export type ClaimDocument = {
   createdByName: string;
   createdOn: string;
 }
+
+export type Repairer = {
+  id: number;
+  name: string;
+  email: string;
+  phone: string | null;
+}
+
+export type MessageStatus = 'PENDING' | 'SENT' | 'FAILED'
+
+export type RepairerMessage = {
+  id: number;
+  repairerName: string;
+  messageText: string;
+  status: MessageStatus;
+  retryCount: number;
+  sentOn: string | null;
+  createdByName: string;
+  createdOn: string;
+}

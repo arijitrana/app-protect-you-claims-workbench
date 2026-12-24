@@ -7,11 +7,12 @@ import type { ClaimDetail } from '../../types/Types'
 import { formatDate } from '../../utils/formatDate'
 import { useGet } from '../../utils/useGet'
 import ClaimDocuments from './ClaimDocuments'
+import ClaimMessages from './ClaimMessages'
 import ClaimOverview from './ClaimOverview'
 import ClaimTimeline from './ClaimTimeline'
 import StatusDialog from './StatusDialog'
 
-const TABS = ['overview', 'timeline', 'documents']
+const TABS = ['overview', 'timeline', 'documents', 'messages']
 
 /** An unknown claim, or an id in the address that is not a number. */
 const isNotFound = (error: unknown) =>
@@ -67,15 +68,17 @@ const ClaimPage: React.FC = () => {
               <Button variant="contained" className="change-status" onClick={() => setChangingStatus(true)}>Change status</Button>
             }
           </div>
-          <Tabs value={tab} onChange={(_, value) => handleTab(value)} aria-label="Claim sections">
+          <Tabs value={tab} onChange={(_, value) => handleTab(value)} variant="scrollable" aria-label="Claim sections">
             <Tab label="Overview" value="overview" id="tab-overview" aria-controls="panel-overview" />
             <Tab label="Timeline" value="timeline" id="tab-timeline" aria-controls="panel-timeline" />
             <Tab label="Documents" value="documents" id="tab-documents" aria-controls="panel-documents" />
+            <Tab label="Repairer messages" value="messages" id="tab-messages" aria-controls="panel-messages" />
           </Tabs>
           <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="claim-panel">
             {tab === 'overview' && <ClaimOverview claim={claim} />}
             {tab === 'timeline' && <ClaimTimeline key={claim.version} claim={claim} />}
             {tab === 'documents' && <ClaimDocuments claim={claim} />}
+            {tab === 'messages' && <ClaimMessages claim={claim} />}
           </div>
           {changingStatus &&
             <StatusDialog

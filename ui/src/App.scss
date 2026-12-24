@@ -228,6 +228,33 @@
     }
   }
 
+  .message-form {
+    margin-bottom: 16px;
+  }
+
+  form.message-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+
+    button {
+      align-self: flex-start;
+    }
+  }
+
+  .message-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+  }
+
+  .message-text {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
   .document-actions {
     display: flex;
     flex-wrap: wrap;

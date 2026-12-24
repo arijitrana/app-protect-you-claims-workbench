@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import axios from 'axios'
 
 interface Result<T> {
@@ -27,12 +27,14 @@ export const useGet = <T>(url: string) => {
     return () => controller.abort()
   }, [key, url])
 
+  /** Shows data the server returned after a change, without loading it again. */
+  const setData = useCallback((data: T) => setResult({ key, data, error: null }), [key])
+
   return {
     data: loading ? null : result.data,
     error: loading ? null : result.error,
     loading,
-    /** Shows data the server returned after a change, without loading it again. */
-    setData: (data: T) => setResult({ key, data, error: null }),
+    setData,
     retry: () => setAttempt(previous => previous + 1),
   }
 }
