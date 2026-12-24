@@ -31,7 +31,7 @@ public class User {
     /**
      * Password hash, never the plain password.
      */
-    @Column(name = "password", nullable = false, length = 100)
+    @Column(name = "password", nullable = false, length = 200)
     private String password;
 
     @Column(name = "first_name", nullable = false, length = 100)
