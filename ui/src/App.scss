@@ -132,6 +132,10 @@
     font-weight: 600;
   }
 
+  .claim-row {
+    cursor: pointer;
+  }
+
   .overdue-label {
     display: block;
     font-size: 11px;
@@ -139,6 +143,94 @@
 
   .no-claims {
     padding: 40px 16px;
+  }
+}
+
+/**
+ * Claim page
+ */
+.claim-page {
+  flex: 1;
+  padding: 20px 16px;
+  background: #f4f6f9;
+
+  .claim-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin: 12px 0 4px;
+  }
+
+  .overdue {
+    color: var(--error);
+    font-weight: 600;
+  }
+
+  .claim-alert,
+  .claim-panel {
+    margin-top: 16px;
+  }
+
+  .claim-loading {
+    display: flex;
+    justify-content: center;
+    padding: 48px 16px;
+  }
+
+  .claim-overview {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 12px;
+  }
+
+  h2 {
+    font-weight: 600;
+  }
+
+  .claim-description {
+    margin: 8px 0 0;
+    white-space: pre-line;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px 16px;
+    margin: 12px 0 0;
+  }
+
+  dt {
+    color: rgba(0, 0, 0, 0.6);
+    font-size: 13px;
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .claim-timeline {
+    margin: 0;
+    padding: 4px 16px;
+    list-style: none;
+
+    li {
+      padding: 12px 0;
+
+      &:not(:last-child) {
+        border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+      }
+    }
+  }
+
+  .event-title {
+    font-weight: 600;
+  }
+
+  .event-meta {
+    color: rgba(0, 0, 0, 0.6);
+    font-size: 13px;
   }
 }
 
@@ -223,6 +315,10 @@
         line-height: 1.5;
       }
     }
+  }
+
+  .claim-page .claim-overview {
+    grid-template-columns: 1fr;
   }
 
   .footer {

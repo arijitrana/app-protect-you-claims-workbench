@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Button, MenuItem, TextField, ToggleButton, ToggleButtonGroup } from '@mui/material'
 import type { ClaimQuery } from './claimQuery'
-import { MARKET_LABELS, POLICY_TYPE_LABELS, STATUS_LABELS } from './labels'
+import { MARKET_LABELS, POLICY_TYPE_LABELS, STATUS_LABELS } from '../../utils/labels'
 
 const SEARCH_DELAY_MS = 400
 

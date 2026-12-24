@@ -4,6 +4,7 @@ import { Navigate, Route, Routes } from 'react-router'
 import { Bounce, ToastContainer } from 'react-toastify'
 import { Alert, Button, CircularProgress } from '@mui/material'
 import './App.scss'
+import ClaimPage from './pages/claim/ClaimPage'
 import Dashboard from './pages/dashboard/Dashboard'
 import Login from './pages/login/Login'
 import Footer from './templates/Footer'
@@ -105,6 +106,7 @@ function App() {
         <Routes>
           <Route path="/login" element={loggedIn ? <Navigate to="/" replace /> : <Login onLogin={handleLogin} />} />
           <Route path="/" element={loggedIn ? <Dashboard /> : <Navigate to="/login" replace />} />
+          <Route path="/claims/:claimId" element={loggedIn ? <ClaimPage /> : <Navigate to="/login" replace />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       }

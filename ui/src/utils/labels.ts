@@ -1,4 +1,4 @@
-import type { ClaimPriority, ClaimStatus, PolicyType } from '../../types/Types'
+import type { ClaimPriority, ClaimStatus, PolicyType } from '../types/Types'
 
 export const STATUS_LABELS: Record<ClaimStatus, string> = {
   NEW: 'New',

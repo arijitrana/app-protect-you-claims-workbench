@@ -1,18 +1,11 @@
-import { useEffect, useState } from 'react'
-import axios from 'axios'
 import { Alert, Button, Card, CardContent, Skeleton, Typography } from '@mui/material'
 import type { WorkloadSummary } from '../../types/Types'
-import { formatMoney } from './formatMoney'
+import { formatMoney } from '../../utils/formatMoney'
+import { useGet } from '../../utils/useGet'
 
 interface SummaryCardsProps {
   /** Only the logged-in user's claims, or everyone's. */
   mine: boolean
-}
-
-interface LoadResult {
-  /** The request this result belongs to. A different current request means it is still loading. */
-  key: string
-  summary: WorkloadSummary | null
 }
 
 interface SummaryCardProps {
@@ -31,33 +24,16 @@ const SummaryCard: React.FC<SummaryCardProps> = ({ title, className = '', childr
 )
 
 const SummaryCards: React.FC<SummaryCardsProps> = ({ mine }) => {
-  const [attempt, setAttempt] = useState(0)
-  const [result, setResult] = useState<LoadResult>({ key: '', summary: null })
-  const key = `${mine}#${attempt}`
-  const loading = result.key !== key
-
-  useEffect(() => {
-    const controller = new AbortController()
-    axios.get<WorkloadSummary>('/api/v1/workload/summary', { params: { mine }, signal: controller.signal })
-      .then(({ data }) => setResult({ key, summary: data }))
-      .catch(error => {
-        if (!axios.isCancel(error)) {
-          setResult({ key, summary: null })
-        }
-      })
-    return () => controller.abort()
-  }, [key, mine])
+  const { data: summary, loading, retry } = useGet<WorkloadSummary>(`/api/v1/workload/summary?mine=${mine}`)
 
   // The table below keeps working even if the summary cannot be loaded
-  if (!loading && !result.summary) {
+  if (!loading && !summary) {
     return (
-      <Alert severity="error" className="summary-error" action={<Button color="inherit" size="small" onClick={() => setAttempt(attempt + 1)}>Retry</Button>}>
+      <Alert severity="error" className="summary-error" action={<Button color="inherit" size="small" onClick={retry}>Retry</Button>}>
         Unable to load the summary.
       </Alert>
     )
   }
-
-  const summary = loading ? null : result.summary
 
   return (
     <section className="summary-cards" aria-label="Workload summary" aria-busy={loading}>

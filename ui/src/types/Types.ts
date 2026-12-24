@@ -42,3 +42,55 @@ export type WorkloadSummary = {
   /** One total per currency. They cannot be added together. */
   outstanding: { currency: string; amount: number }[];
 }
+
+export type ClaimDetail = {
+  id: number;
+  claimNumber: string;
+  status: ClaimStatus;
+  priority: ClaimPriority;
+  incidentDate: string;
+  reportedDate: string;
+  dueDate: string;
+  overdue: boolean;
+  incidentLocation: string | null;
+  description: string;
+  currency: string;
+  reserveAmount: number;
+  paidAmount: number;
+  outstandingAmount: number;
+  adjusterName: string | null;
+  claimant: {
+    name: string;
+    email: string | null;
+    phone: string | null;
+    /** False for a third party claiming against someone else's policy. */
+    policyHolder: boolean;
+  };
+  policy: {
+    policyNumber: string;
+    policyType: PolicyType;
+    market: string;
+    currency: string;
+    coverageLimit: number;
+    startDate: string;
+    endDate: string;
+    holderName: string;
+    holderEmail: string;
+    holderPhone: string | null;
+  };
+  updatedOn: string;
+  /** Sent back with an update, so a change based on old data can be rejected. */
+  version: number;
+}
+
+export type ClaimEventType = 'CLAIM_CREATED' | 'STATUS_CHANGED' | 'RESERVE_CHANGED' | 'ASSIGNED' | 'DOCUMENT_ADDED'
+
+export type ClaimEvent = {
+  id: number;
+  eventType: ClaimEventType;
+  oldValue: string | null;
+  newValue: string | null;
+  reason: string | null;
+  createdByName: string;
+  createdOn: string;
+}

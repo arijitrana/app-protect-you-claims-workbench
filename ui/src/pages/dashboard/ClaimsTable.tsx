@@ -1,12 +1,14 @@
-import { format, parseISO } from 'date-fns'
+import { Link as RouterLink, useLocation, useNavigate } from 'react-router'
 import {
-  Chip, LinearProgress, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TablePagination, TableRow,
+  LinearProgress, Link, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TablePagination, TableRow,
   TableSortLabel,
 } from '@mui/material'
-import type { ClaimListItem, ClaimPriority, ClaimStatus, Page } from '../../types/Types'
-import { formatMoney } from './formatMoney'
+import { PriorityChip, StatusChip } from '../../components/ClaimChips'
+import type { ClaimListItem, Page } from '../../types/Types'
+import { formatDate } from '../../utils/formatDate'
+import { formatMoney } from '../../utils/formatMoney'
+import { POLICY_TYPE_LABELS } from '../../utils/labels'
 import { PAGE_SIZES, type ClaimQuery, type SortField } from './claimQuery'
-import { POLICY_TYPE_LABELS, PRIORITY_LABELS, STATUS_LABELS } from './labels'
 
 interface ClaimsTableProps {
   /** Null until the first page has loaded. */
@@ -30,23 +32,11 @@ const COLUMNS: Column[] = [
   { label: 'Adjuster' },
 ]
 
-const STATUS_COLORS: Record<ClaimStatus, 'default' | 'info' | 'warning' | 'success' | 'error'> = {
-  NEW: 'info',
-  UNDER_REVIEW: 'info',
-  AWAITING_INFO: 'warning',
-  APPROVED: 'success',
-  REJECTED: 'error',
-  SETTLED: 'default',
-  CLOSED: 'default',
-}
-
-const PRIORITY_COLORS: Record<ClaimPriority, 'default' | 'warning' | 'error'> = {
-  HIGH: 'error',
-  MEDIUM: 'warning',
-  LOW: 'default',
-}
-
 const ClaimsTable: React.FC<ClaimsTableProps> = ({ claims, loading, query, onChange }) => {
+  const navigate = useNavigate()
+  // Lets the claim page link back to the same filters and page
+  const linkState = { claimsSearch: useLocation().search }
+
   // Each click moves on: ascending, descending, then back to most urgent first
   const handleSort = (field: SortField) => {
     if (query.sort?.field !== field) {
@@ -79,15 +69,25 @@ const ClaimsTable: React.FC<ClaimsTableProps> = ({ claims, loading, query, onCha
           </TableHead>
           <TableBody>
             {claims?.content.map(claim => (
-              <TableRow key={claim.id} hover>
-                <TableCell className="claim-number">{claim.claimNumber}</TableCell>
+              <TableRow key={claim.id} hover className="claim-row" onClick={() => navigate(`/claims/${claim.id}`, { state: linkState })}>
+                <TableCell className="claim-number">
+                  <Link
+                    component={RouterLink}
+                    to={`/claims/${claim.id}`}
+                    state={linkState}
+                    underline="hover"
+                    onClick={event => event.stopPropagation()}
+                  >
+                    {claim.claimNumber}
+                  </Link>
+                </TableCell>
                 <TableCell>{claim.claimantName}</TableCell>
                 <TableCell>{POLICY_TYPE_LABELS[claim.policyType]}</TableCell>
                 <TableCell>{claim.market}</TableCell>
-                <TableCell><Chip size="small" variant="outlined" label={STATUS_LABELS[claim.status]} color={STATUS_COLORS[claim.status]} /></TableCell>
-                <TableCell><Chip size="small" label={PRIORITY_LABELS[claim.priority]} color={PRIORITY_COLORS[claim.priority]} /></TableCell>
+                <TableCell><StatusChip status={claim.status} /></TableCell>
+                <TableCell><PriorityChip priority={claim.priority} /></TableCell>
                 <TableCell className={claim.overdue ? 'overdue' : undefined}>
-                  {format(parseISO(claim.dueDate), 'dd MMM yyyy')}
+                  {formatDate(claim.dueDate)}
                   {claim.overdue && <span className="overdue-label">Overdue</span>}
                 </TableCell>
                 <TableCell align="right">{formatMoney(claim.outstandingAmount, claim.currency)}</TableCell>
