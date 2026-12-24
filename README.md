@@ -85,7 +85,7 @@ currencies are never added together because there are no exchange rates.
 - **Security:** passwords use unsalted SHA-512, CSRF protection is off, and the database password is in `application.yml`.
   This is acceptable only for a local demo.
 - **Slow responses:** the UI shows loading states but has no request timeout.
-- **Tests:** the claim services are tested. The UI has no automated tests.
+- **Tests:** the API's controllers and services are tested. The UI has no automated tests.
 
 ## What I would do next
 
