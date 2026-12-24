@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import axios from 'axios'
 import { Link as RouterLink, useLocation, useParams, useSearchParams } from 'react-router'
 import { Alert, Button, CircularProgress, Link, Tab, Tabs, Typography } from '@mui/material'
@@ -7,6 +8,7 @@ import { formatDate } from '../../utils/formatDate'
 import { useGet } from '../../utils/useGet'
 import ClaimOverview from './ClaimOverview'
 import ClaimTimeline from './ClaimTimeline'
+import StatusDialog from './StatusDialog'
 
 /** An unknown claim, or an id in the address that is not a number. */
 const isNotFound = (error: unknown) =>
@@ -16,12 +18,23 @@ const ClaimPage: React.FC = () => {
   const { claimId = '' } = useParams()
   const location = useLocation()
   const [params, setParams] = useSearchParams()
-  const { data: claim, error, loading, retry } = useGet<ClaimDetail>(`/api/v1/claims/${encodeURIComponent(claimId)}`)
+  const { data: claim, error, loading, retry, setData } = useGet<ClaimDetail>(`/api/v1/claims/${encodeURIComponent(claimId)}`)
+  const [changingStatus, setChangingStatus] = useState(false)
   const tab = params.get('tab') === 'timeline' ? 'timeline' : 'overview'
 
   // Keep the state too: it holds the filters to return to
   const handleTab = (value: string) => {
     setParams(value === 'overview' ? {} : { tab: value }, { replace: true, state: location.state })
+  }
+
+  const handleChanged = (changed: ClaimDetail) => {
+    setChangingStatus(false)
+    setData(changed)
+  }
+
+  const handleReload = () => {
+    setChangingStatus(false)
+    retry()
   }
 
   return (
@@ -33,8 +46,8 @@ const ClaimPage: React.FC = () => {
       {!!error && (isNotFound(error)
         ? <Alert severity="warning" className="claim-alert">Claim not found.</Alert>
         : <Alert severity="error" className="claim-alert" action={<Button color="inherit" size="small" onClick={retry}>Retry</Button>}>
-            Unable to load the claim. Please try again.
-          </Alert>
+          Unable to load the claim. Please try again.
+        </Alert>
       )}
 
       {claim &&
@@ -46,14 +59,25 @@ const ClaimPage: React.FC = () => {
             <span className={claim.overdue ? 'overdue' : undefined}>
               {claim.overdue ? 'Overdue since' : 'Due'} {formatDate(claim.dueDate)}
             </span>
+            {claim.nextStatuses?.length > 0 &&
+              <Button variant="contained" className="change-status" onClick={() => setChangingStatus(true)}>Change status</Button>
+            }
           </div>
           <Tabs value={tab} onChange={(_, value) => handleTab(value)} aria-label="Claim sections">
             <Tab label="Overview" value="overview" id="tab-overview" aria-controls="panel-overview" />
             <Tab label="Timeline" value="timeline" id="tab-timeline" aria-controls="panel-timeline" />
           </Tabs>
           <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="claim-panel">
-            {tab === 'overview' ? <ClaimOverview claim={claim} /> : <ClaimTimeline claim={claim} />}
+            {tab === 'overview' ? <ClaimOverview claim={claim} /> : <ClaimTimeline key={claim.version} claim={claim} />}
           </div>
+          {changingStatus &&
+            <StatusDialog
+              claim={claim}
+              onClose={() => setChangingStatus(false)}
+              onChanged={handleChanged}
+              onReload={handleReload}
+            />
+          }
         </>
       }
     </main>

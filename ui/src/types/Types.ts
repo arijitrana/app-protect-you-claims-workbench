@@ -48,6 +48,8 @@ export type ClaimDetail = {
   claimNumber: string;
   status: ClaimStatus;
   priority: ClaimPriority;
+  /** Where the claim can go next. Empty when it is closed. */
+  nextStatuses: ClaimStatus[];
   incidentDate: string;
   reportedDate: string;
   dueDate: string;

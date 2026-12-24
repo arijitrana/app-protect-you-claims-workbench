@@ -31,6 +31,8 @@ export const useGet = <T>(url: string) => {
     data: loading ? null : result.data,
     error: loading ? null : result.error,
     loading,
+    /** Shows data the server returned after a change, without loading it again. */
+    setData: (data: T) => setResult({ key, data, error: null }),
     retry: () => setAttempt(previous => previous + 1),
   }
 }
