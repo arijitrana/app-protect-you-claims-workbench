@@ -1,4 +1,4 @@
-package com.protectyou.claimsworkbench;
+package com.protectyou.claimsworkbench.controller;
 
 import com.protectyou.claimsworkbench.dto.UserDetailsDto;
 import com.protectyou.claimsworkbench.service.UserService;

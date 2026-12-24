@@ -11,6 +11,7 @@ import org.springframework.validation.BindException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -73,7 +74,7 @@ public class GlobalExceptionHandler {
                         .message(ex.getMessage())
                         .timestamp(LocalDateTime.now(ZoneId.systemDefault()))
                         .build();
-        return ResponseEntity.status(INTERNAL_SERVER_ERROR).body(responseDto);
+        return ResponseEntity.badRequest().body(responseDto);
     }
 
     @ExceptionHandler(Exception.class)
@@ -107,6 +108,21 @@ public class GlobalExceptionHandler {
                 ExceptionResponseDto.<String>builder()
                         .error("Http Request Not Supported")
                         .message(ex.getMessage())
+                        .timestamp(LocalDateTime.now(ZoneId.systemDefault()))
+                        .build();
+        return ResponseEntity.badRequest().body(responseDto);
+    }
+
+    /**
+     * Handles request values of the wrong type, such as an unknown claim status
+     */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ExceptionResponseDto<String>> handleMethodArgumentTypeMismatchException(
+            MethodArgumentTypeMismatchException ex) {
+        ExceptionResponseDto<String> responseDto =
+                ExceptionResponseDto.<String>builder()
+                        .error("Invalid Arguments")
+                        .message("Invalid value for '%s'".formatted(ex.getName()))
                         .timestamp(LocalDateTime.now(ZoneId.systemDefault()))
                         .build();
         return ResponseEntity.badRequest().body(responseDto);
