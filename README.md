@@ -69,6 +69,33 @@ JSON over REST under `/api/v1`. The API returns DTOs, never database entities.
 Outstanding is reserve minus paid. It is calculated, never stored, so it cannot go out of date. Only open claims count, and
 currencies are never added together because there are no exchange rates.
 
+## Security
+
+**In place**
+
+- Every claims API needs a login. The session is kept on the server, and deactivated users cannot log in.
+- A failed login gives the same message for an unknown email and a wrong password.
+- Every change records who made it and when, taken from the session and never from the request.
+- Input is validated on the server. Uploads are limited to PDF, JPEG and PNG, up to 10 MB.
+- Database queries use parameters, which prevents SQL injection. React escapes displayed text, which prevents script
+  injection.
+- Unexpected errors return a general message, without internal details.
+
+**Before production**
+
+- Replace SHA-512 with BCrypt or company single sign-on, and limit repeated login attempts.
+- Turn on CSRF protection, use HTTPS and secure cookies, and move the database password to a secret store.
+- Add rules for who can view and change a claim. Today any adjuster can.
+- Scan uploaded files for viruses and check their real content.
+- Run these scans on every pull request, fix what they find, and block the merge on high or critical issues:
+
+| Scan | Finds | Status |
+|---|---|---|
+| SCA (dependencies) | Libraries with known vulnerabilities | `npm audit` on the UI: 0 found on 25 Dec 2026. API not scanned yet |
+| SAST (source code) | Unsafe code and secrets in the repository | Not run yet |
+| DAST (running app) | Problems visible from outside, such as missing headers | Not run yet |
+| AI code review | Logic and access mistakes that fixed rules miss | Not run yet. A person confirms each finding |
+
 ## Assumptions
 
 - The six markets are Singapore, Malaysia, Thailand, Hong Kong, Indonesia and Australia.
@@ -83,13 +110,13 @@ currencies are never added together because there are no exchange rates.
 - **Not built:** assigning claims and recording payments.
 - **Repairers:** the repairer system is simulated, and repairers cannot reply.
 - **Security:** passwords use unsalted SHA-512, CSRF protection is off, and the database password is in `application.yml`.
-  This is acceptable only for a local demo.
+  This is acceptable only for a local demo. See [Security](#security).
 - **Slow responses:** the UI shows loading states but has no request timeout.
 - **Tests:** the API's controllers and services are tested. The UI has no automated tests.
 
 ## What I would do next
 
 1. Store documents in S3, and check file contents on the server.
-2. Use BCrypt or company single sign-on, turn on CSRF protection and move secrets out of the code.
+2. Use BCrypt or company single sign-on, turn on CSRF protection, move secrets out of the code and add the security scans.
 3. Add the reserve and notes screens, then claim assignment.
 4. Add UI tests for the status change and conflict flow, and a request timeout.
