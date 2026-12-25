@@ -1,0 +1,38 @@
+spring:
+  application:
+    name: claims-workbench-api
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
+  datasource:
+    url: jdbc:postgresql://localhost:5433/claims_workbench
+    username: postgres
+    password: Pass@1234
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+
+server:
+  tomcat:
+    # Read an oversized upload to the end, so the browser gets the error message and not a dropped connection
+    max-swallow-size: 50MB
+
+app:
+  repairer:
+    send-interval: 10s
+    # Set to true to see messages retried and then marked as failed
+    simulate-failure: false
+
+logging:
+  level:
+    org:
+      hibernate:
+        orm:
+          jdbc:
+            bind: OFF
+            extract: OFF

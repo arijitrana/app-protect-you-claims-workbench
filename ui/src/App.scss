@@ -1,0 +1,387 @@
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+/**
+ * Loading and error state while checking the session
+ */
+.app-status {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+/**
+ * Login
+ */
+.login-page {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background: #f4f6f9;
+
+  .login-card {
+    width: 100%;
+    max-width: 400px;
+    padding: 16px;
+  }
+
+  .login-subtitle {
+    margin: 4px 0 16px;
+  }
+
+  .Mui-focused:not(.Mui-error) {
+    &.MuiInputLabel-root {
+      color: var(--primary);
+    }
+
+    .MuiOutlinedInput-notchedOutline {
+      border-color: var(--primary);
+    }
+  }
+
+  .MuiButton-root {
+    margin-top: 16px;
+
+    &:not(.Mui-disabled) {
+      background: var(--primary);
+
+      &:hover {
+        background: var(--primary-dark);
+      }
+    }
+  }
+}
+
+/**
+ * Dashboard
+ */
+.dashboard {
+  flex: 1;
+  padding: 20px 16px;
+  background: #f4f6f9;
+
+  .summary-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr 3fr;
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .summary-error {
+    margin-top: 16px;
+  }
+
+  .summary-value {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 24px;
+    margin-top: 4px;
+    font-size: 24px;
+    font-weight: 600;
+  }
+
+  .summary-outstanding .summary-value {
+    font-size: 18px;
+    line-height: 36px;
+  }
+
+  .has-overdue .summary-value {
+    color: var(--error);
+  }
+
+  .claim-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin: 16px 0;
+  }
+
+  .filter-search {
+    flex: 1 1 220px;
+    max-width: 320px;
+  }
+
+  .filter-select {
+    min-width: 140px;
+  }
+
+  // Reserve the space, so the table does not move while loading
+  .claims-progress {
+    height: 4px;
+  }
+
+  .MuiTableCell-root {
+    white-space: nowrap;
+  }
+
+  .MuiTableCell-head,
+  .claim-number {
+    font-weight: 600;
+  }
+
+  .overdue {
+    color: var(--error);
+    font-weight: 600;
+  }
+
+  .claim-row {
+    cursor: pointer;
+  }
+
+  .overdue-label {
+    display: block;
+    font-size: 11px;
+  }
+
+  .no-claims {
+    padding: 40px 16px;
+  }
+}
+
+/**
+ * Claim page
+ */
+.claim-page {
+  flex: 1;
+  padding: 20px 16px;
+  background: #f4f6f9;
+
+  .claim-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin: 12px 0 4px;
+  }
+
+  .change-status {
+    margin-left: auto;
+  }
+
+  .overdue {
+    color: var(--error);
+    font-weight: 600;
+  }
+
+  .claim-alert,
+  .claim-panel {
+    margin-top: 16px;
+  }
+
+  .claim-loading {
+    display: flex;
+    justify-content: center;
+    padding: 48px 16px;
+  }
+
+  .claim-overview {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 12px;
+  }
+
+  h2 {
+    font-weight: 600;
+  }
+
+  .claim-description {
+    margin: 8px 0 0;
+    white-space: pre-line;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px 16px;
+    margin: 12px 0 0;
+  }
+
+  dt {
+    color: rgba(0, 0, 0, 0.6);
+    font-size: 13px;
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .claim-timeline {
+    margin: 0;
+    padding: 4px 16px;
+    list-style: none;
+
+    li {
+      padding: 12px 0;
+
+      &:not(:last-child) {
+        border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+      }
+    }
+  }
+
+  .message-form {
+    margin-bottom: 16px;
+  }
+
+  form.message-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+
+    button {
+      align-self: flex-start;
+    }
+  }
+
+  .message-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+  }
+
+  .message-text {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  .document-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin-bottom: 16px;
+    color: rgba(0, 0, 0, 0.6);
+    font-size: 13px;
+  }
+
+  .document-error {
+    margin-bottom: 16px;
+  }
+
+  .document-name {
+    overflow-wrap: anywhere;
+
+    button {
+      text-align: left;
+    }
+  }
+
+  .event-title {
+    font-weight: 600;
+  }
+
+  .event-meta {
+    color: rgba(0, 0, 0, 0.6);
+    font-size: 13px;
+  }
+}
+
+/**
+ * Header
+ */
+.header {
+  z-index: 1200; // Lower than MUI's Popovers (1300)
+  position: sticky;
+  top: 0;
+  align-items: center;
+  background: var(--bg-color-header);
+  color: var(--white);
+  padding: 10px;
+
+  .branding {
+    font-size: 18px;
+    font-weight: 600;
+    text-align: left;
+  }
+
+  .logout {
+    text-align: right;
+  }
+
+  .user-name {
+    margin-right: 8px;
+  }
+}
+
+/**
+ * Footer
+ */
+.footer {
+  z-index: 1200; // Lower than MUI's Popovers (1300)
+  position: sticky;
+  margin-top: auto; // Stay at the bottom on short pages
+  background: var(--bg-color-footer);
+  color: var(--white);
+  padding: 10px 10px 15px 10px;
+  font-size: 13px;
+  font-weight: var(--font-weight-medium);
+
+  .copyright {
+    text-align: left;
+  }
+
+  .version {
+    text-align: right;
+  }
+}
+
+
+/*-------- Extra Large Screen -------*/
+/*-----------------------------------*/
+@media screen and (min-width: 1536px) {}
+
+/*----------- Large Screen ----------*/
+/*-----------------------------------*/
+@media screen and (max-width: 1535px) {}
+
+/*---------- Medium Screen ----------*/
+/*-----------------------------------*/
+@media screen and (max-width: 1199px) {}
+
+/*----------- Small Screen ----------*/
+/*-----------------------------------*/
+@media screen and (max-width: 899px) {}
+
+/*-------- Extra Small Screen -------*/
+/*-----------------------------------*/
+@media screen and (max-width: 599px) {
+  .dashboard {
+    .summary-cards {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .summary-outstanding {
+      grid-column: 1 / -1;
+
+      .summary-value {
+        line-height: 1.5;
+      }
+    }
+  }
+
+  .claim-page .claim-overview {
+    grid-template-columns: 1fr;
+  }
+
+  .footer {
+    .copyright {
+      padding-bottom: 5px;
+      text-align: center;
+    }
+
+    .version {
+      text-align: center;
+    }
+  }
+}
